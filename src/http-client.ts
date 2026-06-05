@@ -1,8 +1,8 @@
 import axios, { type AxiosError, type AxiosInstance, type AxiosResponse } from 'axios';
 import axiosRetry, { type IAxiosRetryConfig } from 'axios-retry';
+import { tryCatch } from 'try-catch-util';
 import http from 'node:http';
 import https from 'node:https';
-import { tryCatch } from './try-catch';
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
@@ -93,10 +93,7 @@ export class HttpClient {
       ...(headers ? { headers } : {})
     };
 
-    const { data: axiosResponse, error: axiosError } = await tryCatch<AxiosResponse<Res>, AxiosError<Res>>(
-      this.axiosInstance.request<Res>(axiosRequestConfig)
-    );
-
+    const { result: axiosResponse, error: axiosError } = await tryCatch<AxiosResponse<Res>, AxiosError<Res>>(()=>  this.axiosInstance.request<Res>(axiosRequestConfig));
     if (axiosError) {
       return {
         status: axiosError.response?.status ?? 500,

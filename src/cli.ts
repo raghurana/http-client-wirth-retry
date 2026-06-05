@@ -11,6 +11,9 @@ const main = async () => {
       retries: 3,
       shouldResetTimeout: true,
       retryCondition: shouldRetryRequest,
+      onRetry: (retryCount, error, requestConfig) => {
+        console.warn(`Retry #${retryCount} for ${requestConfig.method?.toUpperCase()} ${requestConfig.url} due to error: ${error.message}`);
+      },
       retryDelay: (retryCount: number) => {
         console.log(`Retrying request... Attempt #${retryCount}`);
         const baseDelay = NORMAL_DELAY_MS * 2 ** (retryCount - 1);
@@ -20,8 +23,8 @@ const main = async () => {
     }
   });
   const { data, error } = await client.get('/todos/1');
-  if (error) throw error;
-  console.log(JSON.stringify(data, null, 2));
+  if (error) console.error('Request failed after retries:', error.message);
+  else console.log(JSON.stringify(data, null, 2));
 };
 
 const shouldRetryRequest = (error: AxiosError) => {
